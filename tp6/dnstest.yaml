@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dns-meme-noeud
+spec:
+  nodeName: tp-k8s-worker2
+  restartPolicy: Never
+  containers:
+    - name: t
+      image: busybox:1.36
+      command: ["sh", "-c", "sleep 3; nslookup api.dev.svc.cluster.local"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dns-autre-noeud
+spec:
+  nodeName: tp-k8s-worker
+  restartPolicy: Never
+  containers:
+    - name: t
+      image: busybox:1.36
+      command: ["sh", "-c", "sleep 3; nslookup api.dev.svc.cluster.local"]

@@ -1,0 +1,63 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-html
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html>
+    <head><meta charset="utf-8"><title>ENSAH TP6</title></head>
+    <body>
+      <h1>ENSAH - GL5 - Application 3-tiers</h1>
+      <p id="r">Chargement...</p>
+      <script>
+        fetch('/api/visites')
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            document.getElementById('r').textContent =
+              'Pod API : ' + d.pod + ' | Visites : ' + d.visites;
+          })
+          .catch(function () {
+            document.getElementById('r').textContent = 'Erreur API';
+          });
+      </script>
+    </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: html
+          configMap:
+            name: frontend-html
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+spec:
+  selector:
+    app: frontend
+  ports:
+    - port: 80
+      targetPort: 80

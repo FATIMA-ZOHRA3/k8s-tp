@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-frontend-html
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html>
+    <head><meta charset="utf-8"><title>ENSAH TP7</title></head>
+    <body>
+      <h1>ENSAH - GL5 - {{ .Release.Name }}</h1>
+      <p id="r">Chargement...</p>
+      <script>
+        fetch('/api/visites')
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            document.getElementById('r').textContent =
+              'Pod API : ' + d.pod + ' | Visites : ' + d.visites;
+          })
+          .catch(function () {
+            document.getElementById('r').textContent = 'Erreur API';
+          });
+      </script>
+    </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-frontend
+spec:
+  replicas: {{ .Values.frontend.replicas }}
+  selector:
+    matchLabels:
+      app: frontend
+      release: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: frontend
+        release: {{ .Release.Name }}
+    spec:
+      securityContext:
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: nginx
+          image: {{ .Values.frontend.image }}
+          ports:
+            - containerPort: 8080
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: html
+          configMap:
+            name: {{ .Release.Name }}-frontend-html
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-frontend
+spec:
+  selector:
+    app: frontend
+    release: {{ .Release.Name }}
+  ports:
+    - port: 80
+      targetPort: 8080

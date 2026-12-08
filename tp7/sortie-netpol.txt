@@ -1,0 +1,5 @@
+NAME                      POD-SELECTOR   AGE
+api-depuis-gateway        app=api        3m28s
+default-deny-ingress      <none>         6m15s
+frontend-depuis-gateway   app=frontend   3m28s
+postgres-depuis-api       app=postgres   3m28s

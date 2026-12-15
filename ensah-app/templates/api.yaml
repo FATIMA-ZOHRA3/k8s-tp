@@ -1,4 +1,4 @@
-﻿apiVersion: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Release.Name }}-api
@@ -40,10 +40,10 @@ spec:
             - name: tmp
               mountPath: /tmp
           readinessProbe:
-            httpGet: { path: /api/health, port: 8000 }
+            httpGet: { path: /api/health-invalide, port: 8000 }
             periodSeconds: 5
           livenessProbe:
-            httpGet: { path: /api/health, port: 8000 }
+            httpGet: { path: /api/health-invalide, port: 8000 }
             initialDelaySeconds: 10
             periodSeconds: 10
       volumes:
@@ -61,4 +61,3 @@ spec:
   ports:
     - port: 8000
       targetPort: 8000
-

@@ -2,6 +2,6 @@ api:
   replicas: 1
   image:
     repository: ghcr.io/fatima-zohra3/ensah-api
-    tag: "1a4913bf2c7f3d83acf6e6c3b9f0050598615dd0"
+    tag: "f36eb8c2864633ad5794f3fb6594e0cba32a55e9"
 postgres:
   storage: 1Gi

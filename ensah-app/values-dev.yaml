@@ -1,0 +1,7 @@
+api:
+  replicas: 1
+  image:
+    repository: ghcr.io/fatima-zohra3/ensah-api
+    tag: "1.0"
+postgres:
+  storage: 1Gi
